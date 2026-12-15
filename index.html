@@ -388,8 +388,11 @@
 
           <div class="bank-box" id="bankBox" style="display: none;">
             <div class="bank-title">💳 입금 안내 (<span id="payAmountText">5,000원</span>)</div>
-            <div>입금 계좌: <strong>오픈 준비 중 (계좌 등록 예정)</strong></div>
-            <div style="margin-top: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <div>우리은행 <strong id="accountNum">1002-538-953927</strong> · 예금주 <strong>김현중</strong></div>
+              <button type="button" id="copyBtn" style="padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(245, 208, 138, 0.5); background: rgba(245, 208, 138, 0.15); color: var(--gold); font-size: 13px; font-weight: 600; cursor: pointer;">계좌 복사</button>
+            </div>
+            <div style="margin-top: 10px;">
               <label for="depositor" style="margin-bottom: 4px;">입금자명 (신청자 이름과 다를 경우 필수)</label>
               <input id="depositor" type="text" placeholder="예) 김지민" />
             </div>
@@ -446,6 +449,14 @@
         } else {
           bankBox.style.display = 'none';
         }
+      });
+    });
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText('1002538953927').then(() => {
+        copyBtn.textContent = '복사됨 ✓';
+        setTimeout(() => { copyBtn.textContent = '계좌 복사'; }, 2000);
       });
     });
 
