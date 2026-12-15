@@ -324,28 +324,28 @@
           <div class="menu-desc">지금 두 사람 사이에 인연이 남아있는지 핵심 한 줄 힌트를 보내드려요.</div>
         </button>
 
-        <button type="button" class="menu-card" data-name="재회 확률 정밀 리딩" data-price="5000">
+        <button type="button" class="menu-card" data-name="재회 확률 정밀 리딩" data-price="10000">
           <div class="menu-top">
             <div class="menu-name">재회 확률 정밀 리딩 <span class="tag-hot">인기</span></div>
-            <div class="menu-price">5,000원</div>
+            <div class="menu-price">10,000원</div>
           </div>
           <div class="menu-desc">다시 만날 가능성(%) · 상대방 속마음 · 먼저 연락해도 될 타이밍을 짚어드려요.</div>
         </button>
 
-        <button type="button" class="menu-card" data-name="연애·궁합 풀버전" data-price="10000">
+        <button type="button" class="menu-card" data-name="연애운 풀 리딩" data-price="10000">
           <div class="menu-top">
-            <div class="menu-name">연애·궁합 풀버전</div>
+            <div class="menu-name">연애운 풀 리딩</div>
             <div class="menu-price">10,000원</div>
           </div>
-          <div class="menu-desc">두 사람의 기본 성향, 어긋나는 포인트, 다가오는 연애 흐름 + 맞춤 질문 1가지.</div>
+          <div class="menu-desc">다가오는 연애 흐름, 나에게 맞는 인연의 결, 호감 신호를 짚어드려요.</div>
         </button>
 
-        <button type="button" class="menu-card" data-name="1:1 심층 고민 상담" data-price="15000">
+        <button type="button" class="menu-card" data-name="썸녀와 카톡 분석" data-price="15000">
           <div class="menu-top">
-            <div class="menu-name">1:1 심층 고민 상담</div>
+            <div class="menu-name">썸녀와 카톡 분석</div>
             <div class="menu-price">15,000원</div>
           </div>
-          <div class="menu-desc">현재 상황과 사연을 깊이 반영한 현실적인 재회·연애 전략 리포트를 보내드려요.</div>
+          <div class="menu-desc">나눈 카톡·DM 대화를 바탕으로 상대 속마음, 호감도, 다음 답장 전략까지 짚어드려요.</div>
         </button>
       </div>
     </section>
@@ -460,13 +460,47 @@
       });
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitBtn = form.querySelector('.btn-submit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '접수 중...';
+
+      const name = document.getElementById('userName').value.trim();
       const email = document.getElementById('userEmail').value.trim();
+      const myBirth = document.getElementById('myBirth').value.trim();
+      const partnerBirth = document.getElementById('partnerBirth').value.trim();
+      const story = document.getElementById('story').value.trim();
+      const depositor = document.getElementById('depositor').value.trim();
       const code = 'ML-' + Math.floor(1000 + Math.random() * 9000);
-      resultBox.style.display = 'block';
-      resultMsg.innerHTML = `접수번호 <strong>${code}</strong> (${currentMenu.name})<br />입력하신 <strong>${email}</strong> 주소로 순차 회신드릴게요.`;
-      resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const params = new URLSearchParams();
+      params.append('entry.1677917426', code);
+      params.append('entry.495352312', `${currentMenu.name} (${currentMenu.price.toLocaleString()}원)`);
+      params.append('entry.189531983', name);
+      params.append('entry.1399764202', email);
+      params.append('entry.1401149766', myBirth);
+      params.append('entry.241507664', partnerBirth || '미입력');
+      params.append('entry.1670778807', story);
+      params.append('entry.1656421397', currentMenu.price > 0 ? (depositor || name) : '무료');
+
+      try {
+        await fetch('https://docs.google.com/forms/d/e/1FAIpQLSdwH1Vy_BO4IDnMjSFwp1e2VWx7IAS8ogcrxGySx3_286bayQ/formResponse', {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: params.toString()
+        });
+        resultBox.style.display = 'block';
+        resultMsg.innerHTML = `접수번호 <strong>${code}</strong> (${currentMenu.name})<br />입력하신 <strong>${email}</strong> 주소로 순차 회신드릴게요.`;
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        form.reset();
+      } catch (err) {
+        alert('잠시 후 다시 시도해 주세요.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '상담 접수하기';
+      }
     });
   </script>
 </body>
