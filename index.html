@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>달빛 인연 연구소 · 연애운 · 재회 확률 상담</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0e17;
+      --bg-card: #1a1829;
+      --bg-soft: #242138;
+      --text: #fffffe;
+      --text-muted: #a7a9be;
+      --accent: #e8b4b8;
+      --accent-strong: #ff8993;
+      --gold: #f5d08a;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #241b35 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 36px 12px 32px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(232, 180, 184, 0.14);
+      border: 1px solid rgba(232, 180, 184, 0.35);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 460px;
+      margin: 0 auto 22px;
+    }
+
+    .notice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    section {
+      margin-top: 32px;
+    }
+
+    .section-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 20px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+    }
+
+    .menu-card:hover {
+      border-color: rgba(232, 180, 184, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .menu-card.selected {
+      border-color: var(--accent-strong);
+      background: linear-gradient(135deg, rgba(255, 137, 147, 0.14), var(--bg-card));
+      box-shadow: 0 8px 28px rgba(255, 137, 147, 0.14);
+    }
+
+    .menu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .menu-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .menu-price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .menu-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .tag-hot {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-strong);
+      color: #1a0f14;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .form-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+    }
+
+    .selected-summary {
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .selected-summary strong {
+      color: var(--accent);
+      font-size: 15px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: #12101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .bank-box {
+      background: rgba(245, 208, 138, 0.08);
+      border: 1px dashed rgba(245, 208, 138, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+      font-size: 14px;
+    }
+
+    .bank-box .bank-title {
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff8993, #e8b4b8);
+      color: #16101b;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn-submit:hover { opacity: 0.92; }
+
+    .result-box {
+      display: none;
+      background: #172226;
+      border: 1px solid rgba(114, 224, 178, 0.4);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .result-box h3 {
+      color: #72e0b2;
+      margin-bottom: 8px;
+      font-size: 19px;
+    }
+
+    .result-box p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .faq {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .faq p + p { margin-top: 10px; }
+    .faq strong { color: var(--text); }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 12px;
+      color: rgba(167, 169, 190, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">🌙 MOONLIGHT LOVE LAB</div>
+      <h1>달빛 인연 연구소</h1>
+      <p class="subtitle">
+        다시 만날 확률부터 상대방의 속마음, 연락해도 될 타이밍까지.<br />
+        두 사람의 생년월일과 사연을 바탕으로 정성껏 풀이해 메일로 보내드립니다.
+      </p>
+      <div class="notice-pill">✉️ 매일 11:00 ~ 23:00 순차 회신</div>
+    </header>
+
+    <section>
+      <h2 class="section-title">1. 상담 메뉴 고르기</h2>
+      <div class="menu-grid" id="menuGrid">
+        <button type="button" class="menu-card selected" data-name="무료 맛보기" data-price="0">
+          <div class="menu-top">
+            <div class="menu-name">무료 맛보기</div>
+            <div class="menu-price">0원</div>
+          </div>
+          <div class="menu-desc">지금 두 사람 사이에 인연이 남아있는지 핵심 한 줄 힌트를 보내드려요.</div>
+        </button>
+
+        <button type="button" class="menu-card" data-name="재회 확률 정밀 리딩" data-price="5000">
+          <div class="menu-top">
+            <div class="menu-name">재회 확률 정밀 리딩 <span class="tag-hot">인기</span></div>
+            <div class="menu-price">5,000원</div>
+          </div>
+          <div class="menu-desc">다시 만날 가능성(%) · 상대방 속마음 · 먼저 연락해도 될 타이밍을 짚어드려요.</div>
+        </button>
+
+        <button type="button" class="menu-card" data-name="연애·궁합 풀버전" data-price="10000">
+          <div class="menu-top">
+            <div class="menu-name">연애·궁합 풀버전</div>
+            <div class="menu-price">10,000원</div>
+          </div>
+          <div class="menu-desc">두 사람의 기본 성향, 어긋나는 포인트, 다가오는 연애 흐름 + 맞춤 질문 1가지.</div>
+        </button>
+
+        <button type="button" class="menu-card" data-name="1:1 심층 고민 상담" data-price="15000">
+          <div class="menu-top">
+            <div class="menu-name">1:1 심층 고민 상담</div>
+            <div class="menu-price">15,000원</div>
+          </div>
+          <div class="menu-desc">현재 상황과 사연을 깊이 반영한 현실적인 재회·연애 전략 리포트를 보내드려요.</div>
+        </button>
+      </div>
+    </section>
+
+    <section id="applySection">
+      <h2 class="section-title">2. 사연 적고 접수하기</h2>
+      <div class="form-box">
+        <div class="selected-summary">
+          <span>선택한 상담: <strong id="chosenName">무료 맛보기</strong></span>
+          <span id="chosenPrice" style="color: var(--gold); font-weight: 700;">0원</span>
+        </div>
+
+        <form id="consultForm">
+          <div class="row-2">
+            <div class="field">
+              <label for="userName">신청자 이름 (또는 닉네임) *</label>
+              <input id="userName" type="text" placeholder="예) 김지민" required />
+            </div>
+            <div class="field">
+              <label for="userEmail">회신 받으실 이메일 *</label>
+              <input id="userEmail" type="email" placeholder="name@example.com" required />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="myBirth">본인 생년월일 (양력/음력) *</label>
+              <input id="myBirth" type="text" placeholder="예) 1995-04-12 양력 (시각 모름)" required />
+            </div>
+            <div class="field">
+              <label for="partnerBirth">상대방 생년월일 (선택)</label>
+              <input id="partnerBirth" type="text" placeholder="모르시면 비워두세요" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="story">현재 상황 및 궁금한 점 *</label>
+            <textarea id="story" placeholder="예) 헤어진 지 3개월 됐는데 먼저 연락해 봐도 될까요? 상대방 속마음이 궁금해요." required></textarea>
+          </div>
+
+          <div class="bank-box" id="bankBox" style="display: none;">
+            <div class="bank-title">💳 입금 안내 (<span id="payAmountText">5,000원</span>)</div>
+            <div>입금 계좌: <strong>오픈 준비 중 (계좌 등록 예정)</strong></div>
+            <div style="margin-top: 8px;">
+              <label for="depositor" style="margin-bottom: 4px;">입금자명 (신청자 이름과 다를 경우 필수)</label>
+              <input id="depositor" type="text" placeholder="예) 김지민" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">상담 접수하기</button>
+        </form>
+
+        <div class="result-box" id="resultBox">
+          <h3>접수가 완료되었습니다 🌙</h3>
+          <p id="resultMsg"></p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">3. 안내 사항</h2>
+      <div class="faq">
+        <p><strong>• 언제 메일이 오나요?</strong> 매일 오전 11시 ~ 밤 11시 사이에 순서대로 꼼꼼히 풀이해 보내드립니다. 밤 11시 이후 접수는 다음 날 오전 11시부터 순차 발송됩니다.</p>
+        <p><strong>• 개인정보 보호</strong> 입력하신 생년월일과 사연은 상담 회신 목적에만 사용되며 외부에 공유되지 않습니다.</p>
+      </div>
+    </section>
+
+    <footer>
+      © 2026 달빛 인연 연구소 · Moonlight Love Lab
+    </footer>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.menu-card');
+    const chosenName = document.getElementById('chosenName');
+    const chosenPrice = document.getElementById('chosenPrice');
+    const bankBox = document.getElementById('bankBox');
+    const payAmountText = document.getElementById('payAmountText');
+    const form = document.getElementById('consultForm');
+    const resultBox = document.getElementById('resultBox');
+    const resultMsg = document.getElementById('resultMsg');
+
+    let currentMenu = { name: '무료 맛보기', price: 0 };
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        const name = card.dataset.name;
+        const price = Number(card.dataset.price);
+        currentMenu = { name, price };
+        chosenName.textContent = name;
+        chosenPrice.textContent = price === 0 ? '0원' : price.toLocaleString() + '원';
+
+        if (price > 0) {
+          bankBox.style.display = 'block';
+          payAmountText.textContent = price.toLocaleString() + '원';
+        } else {
+          bankBox.style.display = 'none';
+        }
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('userEmail').value.trim();
+      const code = 'ML-' + Math.floor(1000 + Math.random() * 9000);
+      resultBox.style.display = 'block';
+      resultMsg.innerHTML = `접수번호 <strong>${code}</strong> (${currentMenu.name})<br />입력하신 <strong>${email}</strong> 주소로 순차 회신드릴게요.`;
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  </script>
+</body>
+</html>
