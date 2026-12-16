@@ -229,6 +229,103 @@
       .row-2 { grid-template-columns: 1fr; }
     }
 
+    /* ── 카카오톡 대화내역 업로드 ── */
+    #kakaoUploadField {
+      background: rgba(232, 180, 184, 0.06);
+      border: 1px solid rgba(232, 180, 184, 0.25);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    #kakaoUploadField > label {
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    .kakao-drop {
+      background: #12101d;
+      border: 1.5px dashed rgba(232, 180, 184, 0.45);
+      border-radius: 14px;
+      padding: 20px 14px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .kakao-drop:hover,
+    .kakao-drop:focus-visible,
+    .kakao-drop.dragover {
+      border-color: var(--accent-strong);
+      background: rgba(255, 137, 147, 0.08);
+    }
+
+    .kakao-drop .drop-icon { font-size: 22px; line-height: 1.2; }
+    .kakao-drop .drop-title { font-size: 14px; font-weight: 600; margin-top: 4px; }
+    .kakao-drop .drop-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .kakao-pick {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      background: rgba(232, 180, 184, 0.16);
+      border: 1px solid rgba(232, 180, 184, 0.5);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .kakao-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.55;
+    }
+
+    .kakao-status {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: rgba(114, 224, 178, 0.1);
+      border: 1px solid rgba(114, 224, 178, 0.35);
+      border-radius: 10px;
+      font-size: 13px;
+      color: #b8f0d8;
+    }
+
+    .kakao-clear {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .kakao-clear:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .kakao-warn {
+      display: none;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--gold);
+      line-height: 1.55;
+    }
+
     .bank-box {
       background: rgba(245, 208, 138, 0.08);
       border: 1px dashed rgba(245, 208, 138, 0.45);
@@ -386,6 +483,23 @@
             <textarea id="story" placeholder="예) 헤어진 지 3개월 됐는데 먼저 연락해 봐도 될까요? 상대방 속마음이 궁금해요." required></textarea>
           </div>
 
+          <div id="kakaoUploadField" style="display: none;">
+            <label for="kakaoFile">카카오톡 대화내역 파일 업로드 (.txt / .csv)</label>
+            <div class="kakao-drop" id="kakaoDrop" role="button" tabindex="0" aria-label="카카오톡 대화내역 파일 선택">
+              <div class="drop-icon">💬</div>
+              <div class="drop-title">카톡 대화 파일을 여기로 끌어다 놓으세요</div>
+              <div class="drop-sub">.txt / .csv · 파일은 접수 목적으로만 사용됩니다</div>
+              <span class="kakao-pick">파일 선택</span>
+              <input type="file" id="kakaoFile" accept=".txt,.csv,text/plain" hidden />
+            </div>
+            <p class="kakao-tip">카톡방 우측 상단(≡) → 설정 → 대화 내용 내보내기 → 텍스트 파일로 저장 후 올려주세요.</p>
+            <div class="kakao-status" id="kakaoStatus">
+              <span id="kakaoStatusText"></span>
+              <button type="button" class="kakao-clear" id="kakaoClearBtn">파일 지우기</button>
+            </div>
+            <div class="kakao-warn" id="kakaoWarn">대화가 길어 가장 최근 대화 약 25,000자만 자동 반영됩니다.</div>
+          </div>
+
           <div class="bank-box" id="bankBox" style="display: none;">
             <div class="bank-title">💳 입금 안내 (<span id="payAmountText">5,000원</span>)</div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
@@ -433,6 +547,144 @@
 
     let currentMenu = { name: '무료 맛보기', price: 0 };
 
+    /* ── 카카오톡 대화내역 파일 업로드 ── */
+    const KAKAO_MENU = '썸녀와 카톡 분석';
+    const KAKAO_LIMIT = 25000;
+
+    const kakaoUploadField = document.getElementById('kakaoUploadField');
+    const kakaoDrop = document.getElementById('kakaoDrop');
+    const kakaoFileInput = document.getElementById('kakaoFile');
+    const kakaoStatus = document.getElementById('kakaoStatus');
+    const kakaoStatusText = document.getElementById('kakaoStatusText');
+    const kakaoWarn = document.getElementById('kakaoWarn');
+    const kakaoClearBtn = document.getElementById('kakaoClearBtn');
+
+    let kakaoText = '';
+    let kakaoFileName = '';
+    let kakaoTotalChars = 0;
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function resetKakao() {
+      kakaoText = '';
+      kakaoFileName = '';
+      kakaoTotalChars = 0;
+      if (kakaoFileInput) kakaoFileInput.value = '';
+      if (kakaoStatus) kakaoStatus.style.display = 'none';
+      if (kakaoStatusText) kakaoStatusText.textContent = '';
+      if (kakaoWarn) kakaoWarn.style.display = 'none';
+      if (kakaoDrop) kakaoDrop.classList.remove('dragover');
+    }
+
+    function applyKakaoText(raw, fileName) {
+      let text = String(raw || '').replace(/\r\n?/g, '\n').trim();
+      const totalChars = text.length;
+
+      if (!text) {
+        resetKakao();
+        alert('파일에서 대화 내용을 찾지 못했어요. 카톡에서 내보낸 .txt 파일인지 확인해 주세요.');
+        return;
+      }
+
+      let truncated = false;
+      if (text.length > KAKAO_LIMIT) {
+        text = text.slice(-KAKAO_LIMIT);
+        const nl = text.indexOf('\n');
+        if (nl > 0 && nl < 200) text = text.slice(nl + 1);
+        text = text.trim();
+        truncated = true;
+      }
+
+      kakaoText = text;
+      kakaoFileName = fileName;
+      kakaoTotalChars = totalChars;
+
+      const lines = text.split('\n').filter((line) => line.trim()).length;
+      const charText = truncated
+        ? `${text.length.toLocaleString()}자 반영 / 원문 ${totalChars.toLocaleString()}자`
+        : `${text.length.toLocaleString()}자`;
+      kakaoStatusText.innerHTML = `📎 <strong>${escapeHtml(fileName)}</strong> · ${lines.toLocaleString()}줄 · ${charText}`;
+      kakaoStatus.style.display = 'flex';
+      kakaoWarn.style.display = truncated ? 'block' : 'none';
+    }
+
+    function readKakaoFile(file) {
+      if (!file) return;
+      const name = file.name || '';
+      const looksText = /\.(txt|csv)$/i.test(name) || /^text\//.test(file.type || '') || !file.type;
+      if (!looksText) {
+        alert('.txt 또는 .csv 파일만 올릴 수 있어요. (카톡 대화 내보내기 파일)');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        const broken = (text.match(/\uFFFD/g) || []).length;
+        if (broken > 5) {
+          // 오래된 윈도우 카톡 내보내기는 EUC-KR이라 한글이 깨짐 → 다시 읽기
+          const retry = new FileReader();
+          retry.onload = () => applyKakaoText(retry.result, name);
+          retry.onerror = () => applyKakaoText(text, name);
+          try {
+            retry.readAsText(file, 'euc-kr');
+          } catch (err) {
+            applyKakaoText(text, name);
+          }
+          return;
+        }
+        applyKakaoText(text, name);
+      };
+      reader.onerror = () => alert('파일을 읽지 못했어요. 잠시 후 다시 시도해 주세요.');
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    kakaoDrop.addEventListener('click', (e) => {
+      if (e.target === kakaoFileInput) return;
+      kakaoFileInput.click();
+    });
+
+    kakaoDrop.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        kakaoFileInput.click();
+      }
+    });
+
+    kakaoFileInput.addEventListener('change', () => {
+      const file = kakaoFileInput.files && kakaoFileInput.files[0];
+      if (file) readKakaoFile(file);
+    });
+
+    ['dragenter', 'dragover'].forEach((ev) => {
+      kakaoDrop.addEventListener(ev, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        kakaoDrop.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'dragend'].forEach((ev) => {
+      kakaoDrop.addEventListener(ev, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        kakaoDrop.classList.remove('dragover');
+      });
+    });
+
+    kakaoDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      kakaoDrop.classList.remove('dragover');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) readKakaoFile(file);
+    });
+
+    kakaoClearBtn.addEventListener('click', () => resetKakao());
+    form.addEventListener('reset', () => resetKakao());
+
     cards.forEach(card => {
       card.addEventListener('click', () => {
         cards.forEach(c => c.classList.remove('selected'));
@@ -449,6 +701,8 @@
         } else {
           bankBox.style.display = 'none';
         }
+
+        kakaoUploadField.style.display = name === KAKAO_MENU ? 'block' : 'none';
       });
     });
 
@@ -474,6 +728,16 @@
       const depositor = document.getElementById('depositor').value.trim();
       const code = 'ML-' + Math.floor(1000 + Math.random() * 9000);
 
+      // 카톡 대화내역은 사연(entry.1670778807) 뒤에 붙여 함께 전송
+      let storyAnswer = story;
+      if (kakaoText) {
+        const header = `\n\n[카톡 대화내역: ${kakaoFileName}]\n`;
+        let body = kakaoText;
+        const room = 32000 - (storyAnswer.length + header.length);
+        if (body.length > room) body = body.slice(-Math.max(room, 500));
+        storyAnswer = storyAnswer + header + body;
+      }
+
       const params = new URLSearchParams();
       params.append('entry.1677917426', code);
       params.append('entry.495352312', `${currentMenu.name} (${currentMenu.price.toLocaleString()}원)`);
@@ -481,7 +745,7 @@
       params.append('entry.1399764202', email);
       params.append('entry.1401149766', myBirth);
       params.append('entry.241507664', partnerBirth || '미입력');
-      params.append('entry.1670778807', story);
+      params.append('entry.1670778807', storyAnswer);
       params.append('entry.1656421397', currentMenu.price > 0 ? (depositor || name) : '무료');
 
       try {
@@ -495,6 +759,7 @@
         resultMsg.innerHTML = `접수번호 <strong>${code}</strong> (${currentMenu.name})<br />입력하신 <strong>${email}</strong> 주소로 순차 회신드릴게요.`;
         resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
         form.reset();
+        resetKakao();
       } catch (err) {
         alert('잠시 후 다시 시도해 주세요.');
       } finally {
